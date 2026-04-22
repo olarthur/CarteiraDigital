@@ -1,5 +1,9 @@
 
 
+/**
+ * @constant {Object} CRYPTOS
+ * @description Dicionário de criptomoedas suportadas, contendo dados visuais e de identificação.
+ */
 const CRYPTOS = {
     btc: { name: 'Bitcoin', symbol: 'BTC', color: '#F7931A', icon: '₿' },
     eth: { name: 'Ethereum', symbol: 'ETH', color: '#627EEA', icon: 'Ξ' },
@@ -23,6 +27,10 @@ const CRYPTOS = {
     near: { name: 'NEAR Protocol', symbol: 'NEAR', color: '#000000', icon: 'N' },
 };
 
+/**
+ * @constant {Object} EXPENSE_CATEGORIES
+ * @description Categorias disponíveis para o cadastro de despesas fiduciárias.
+ */
 const EXPENSE_CATEGORIES = {
     agua: '💧 Água',
     luz: '⚡ Energia',
@@ -39,17 +47,30 @@ const EXPENSE_CATEGORIES = {
     outro: '📋 Outro',
 };
 
+/** @type {Array<Object>} transactions - Histórico de transações gerais (fiduciárias). */
 let transactions = [];
+/** @type {Array<Object>} cryptoHoldings - Lista de ativos em criptomoedas na carteira. */
 let cryptoHoldings = [];
+/** @type {Array<Object>} cryptoTransactions - Histórico de compras/vendas de criptomoedas. */
 let cryptoTransactions = [];
+/** @type {number} nextCryptoId - ID incremental para identificar os ativos cripto unicamente. */
 let nextCryptoId = 1;
+/** @type {number} nextTransactionId - ID incremental para identificar as transações. */
 let nextTransactionId = 1;
+/** @type {number} monthlyIncome - Renda mensal informada pelo usuário. */
 let monthlyIncome = 0;
+/** @type {Object} monthlyExpenses - Dicionário de despesas mensais mapeadas por categoria. */
 let monthlyExpenses = {};
+/** @type {Object} cryptoPrices - Cache com os preços das moedas (útil para atualizações futuras via API). */
 let cryptoPrices = {};
+/** @type {string|null} selectedCryptoForAdd - Chave da moeda sendo adicionada atualmente pelo modal. */
 let selectedCryptoForAdd = null;
+/** @type {Object|null} currentDetailHolding - Ativo de cripto atualmente em exibição no modal de detalhes. */
 let currentDetailHolding = null;
 
+/**
+ * Salva todo o estado da carteira (renda, despesas, ativos) no localStorage do navegador.
+ */
 function saveToLocalStorage() {
     const data = {
         monthlyIncome,
@@ -64,6 +85,9 @@ function saveToLocalStorage() {
     console.log('✓ Dados salvos no localStorage');
 }
 
+/**
+ * Carrega os dados da carteira salvos no localStorage para a memória da aplicação.
+ */
 function loadFromLocalStorage() {
     const saved = localStorage.getItem('carteiraDigitalData');
     if (saved) {
@@ -83,6 +107,9 @@ function loadFromLocalStorage() {
     }
 }
 
+/**
+ * Reseta completamente a aplicação, apagando variáveis globais e dados do localStorage.
+ */
 function clearAllData() {
     monthlyIncome = 0;
     monthlyExpenses = {};
@@ -95,16 +122,32 @@ function clearAllData() {
     console.log('✓ Todos os dados foram limpos');
 }
 
+/**
+ * Formata um valor numérico para o padrão de moeda do Brasil (R$).
+ * @param {number} value - O valor a ser formatado.
+ * @returns {string} String do valor formatado em reais.
+ */
 function formatCurrency(value) {
     return 'R$ ' + Math.abs(value).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+/**
+ * Formata números grandes de forma abreviada (ex: 1.5M, 500K).
+ * @param {number} value - O valor a ser formatado.
+ * @returns {string} String do valor com abreviação de grandeza.
+ */
 function formatShort(value) {
     if (value >= 1000000) return (value / 1000000).toFixed(1) + 'M';
     if (value >= 1000) return (value / 1000).toFixed(1) + 'K';
     return value.toFixed(0);
 }
 
+/**
+ * Ajusta o brilho de uma cor hexadecimal (para efeitos 3D e de hover).
+ * @param {string} hexColor - A cor de base em formato Hex.
+ * @param {number} amount - O valor a somar/subtrair dos canais RGB.
+ * @returns {string} A nova cor ajustada em formato Hex.
+ */
 function adjustBrightness(hexColor, amount) {
     let red = parseInt(hexColor.slice(1, 3), 16) + amount;
     let green = parseInt(hexColor.slice(3, 5), 16) + amount;
@@ -117,6 +160,11 @@ function adjustBrightness(hexColor, amount) {
     return `#${red.toString(16).padStart(2, '0')}${green.toString(16).padStart(2, '0')}${blue.toString(16).padStart(2, '0')}`;
 }
 
+/**
+ * Exibe uma notificação temporária ("Toast") na tela.
+ * @param {string} message - A mensagem a ser exibida.
+ * @param {string} [backgroundColor] - A cor de fundo da notificação.
+ */
 function showToast(message, backgroundColor) {
     const toastContainer = document.getElementById('toastContainer') || createToastContainer();
     const toastElement = document.createElement('div');
@@ -170,6 +218,11 @@ function getCurrentCryptoPrice(holding) {
     return cryptoPrices[holding.coin] || holding.price;
 }
 
+/**
+ * Calcula as métricas de performance (ganhos ou perdas) de um ativo específico.
+ * @param {Object} holding - O objeto do ativo contendo a quantidade e preço pago.
+ * @returns {Object} Métricas financeiras calculadas contendo investimento, valor atual e lucro.
+ */
 function calculateCryptoMetrics(holding) {
     const currentPrice = getCurrentCryptoPrice(holding);
     const investedValue = holding.amount * holding.price;
@@ -186,6 +239,11 @@ function calculateCryptoMetrics(holding) {
     };
 }
 
+/**
+ * Agrupa os ativos separados da carteira pelo tipo da moeda (coin).
+ * @param {Array<Object>} holdings - Lista bruta de ativos cripto.
+ * @returns {Object} Objeto mapeando cada moeda aos seus totais e dados consolidados.
+ */
 function groupHoldingsByCoin(holdings) {
     const grouped = {};
 
@@ -215,6 +273,12 @@ function groupHoldingsByCoin(holdings) {
     return grouped;
 }
 
+/**
+ * Atualiza o saldo de uma criptomoeda, fazendo a média de preço caso o usuário compre mais do mesmo ativo.
+ * @param {string} coin - A chave identificadora da criptomoeda.
+ * @param {number} newAmount - A quantidade adicionada.
+ * @param {number} newPrice - O preço da unidade desta nova adição.
+ */
 function updateCryptoHolding(coin, newAmount, newPrice) {
     const existingHolding = cryptoHoldings.find(h => h.coin === coin);
 
@@ -261,7 +325,11 @@ function closeModal(modalId) {
     }, 300);
 }
 
-function getCashBalance() {
+/**
+ * Calcula o total de receitas e o total de despesas atuais da carteira fiduciária.
+ * @returns {{totalIncome: number, totalExpense: number}} Objeto com os totais de Renda e Despesa.
+ */
+function getFinancialTotals() {
     const incomeTotal = transactions
         .filter(transaction => transaction.amount > 0)
         .reduce((sum, transaction) => sum + transaction.amount, 0);
@@ -271,10 +339,22 @@ function getCashBalance() {
         .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
 
     const monthlyExpenseTotal = Object.values(monthlyExpenses).reduce((sum, value) => sum + value, 0);
-    const investedValue = cryptoHoldings.reduce((sum, holding) => sum + (holding.amount * holding.price), 0);
-    const totalIncome = incomeTotal + monthlyIncome;
 
-    return totalIncome - expenseTotal - monthlyExpenseTotal - investedValue;
+    return {
+        totalIncome: incomeTotal + monthlyIncome,
+        totalExpense: expenseTotal + monthlyExpenseTotal
+    };
+}
+
+/**
+ * Calcula o saldo disponível (Caixa Livre) subtraindo despesas e dinheiro investido da renda total.
+ * @returns {number} O saldo final em caixa (dinheiro fiat).
+ */
+function getCashBalance() {
+    const totals = getFinancialTotals();
+    const investedValue = cryptoHoldings.reduce((sum, holding) => sum + (holding.amount * holding.price), 0);
+
+    return totals.totalIncome - totals.totalExpense - investedValue;
 }
 
 function updateCashControls(cashBalance) {
@@ -308,19 +388,15 @@ function updateCashControls(cashBalance) {
     }
 }
 
+/**
+ * Função principal de orquestração. 
+ * Recalcula o estado da aplicação e força a renderização de toda a interface visual e gráficos.
+ */
 function updateAll() {
     try {
-        const incomeTotal = transactions
-            .filter(transaction => transaction.amount > 0)
-            .reduce((sum, transaction) => sum + transaction.amount, 0);
-
-        const expenseTotal = transactions
-            .filter(transaction => transaction.amount < 0)
-            .reduce((sum, transaction) => sum + Math.abs(transaction.amount), 0);
-
-        const monthlyExpenseTotal = Object.values(monthlyExpenses).reduce((sum, value) => sum + value, 0);
-        const totalIncome = incomeTotal + monthlyIncome;
-        const totalExpense = expenseTotal + monthlyExpenseTotal;
+        const totals = getFinancialTotals();
+        const totalIncome = totals.totalIncome;
+        const totalExpense = totals.totalExpense;
         const cashBalance = getCashBalance();
 
         const portfolioValue = cryptoHoldings.reduce((sum, holding) => {

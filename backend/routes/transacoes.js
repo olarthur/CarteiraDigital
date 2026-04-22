@@ -1,8 +1,23 @@
+/**
+ * @file transacoes.js
+ * @description Define as rotas da API para gerenciamento de transações financeiras.
+ * Permite registrar, listar e excluir movimentações de saldo (receitas e despesas).
+ */
 const express = require('express');
 const router = express.Router();
 const pool = require('../config/database');
 
-
+/**
+ * @route POST /api/transacoes
+ * @description Registra uma nova transação financeira vinculada a um usuário.
+ * @param {Object} req.body - Corpo da requisição.
+ * @param {number} req.body.usuario_id - ID do usuário dono da transação.
+ * @param {string} req.body.tipo - Tipo da transação (ex: 'receita', 'despesa').
+ * @param {string} [req.body.descricao] - Descrição opcional da transação.
+ * @param {number} req.body.valor - Valor monetário da transação.
+ * @param {string} [req.body.moeda='BRL'] - Moeda da transação (padrão: BRL).
+ * @returns {Object} 201 - Objeto da transação criada com sucesso.
+ */
 router.post('/', async (req, res) => {
   try {
     const { usuario_id, tipo, descricao, valor, moeda } = req.body;
@@ -32,7 +47,12 @@ router.post('/', async (req, res) => {
   }
 });
 
-
+/**
+ * @route GET /api/transacoes/usuario/:usuario_id
+ * @description Lista todas as transações de um usuário específico, ordenadas da mais recente para a mais antiga.
+ * @param {string} req.params.usuario_id - O ID numérico do usuário na URL.
+ * @returns {Array<Object>} 200 - Array de transações do usuário.
+ */
 router.get('/usuario/:usuario_id', async (req, res) => {
   try {
     const { usuario_id } = req.params;
@@ -49,7 +69,11 @@ router.get('/usuario/:usuario_id', async (req, res) => {
   }
 });
 
-
+/**
+ * @route GET /api/transacoes
+ * @description Lista todas as transações cadastradas no sistema geral.
+ * @returns {Array<Object>} 200 - Array com o histórico de todas as transações.
+ */
 router.get('/', async (req, res) => {
   try {
     const connection = await pool.getConnection();
@@ -64,7 +88,12 @@ router.get('/', async (req, res) => {
   }
 });
 
-
+/**
+ * @route DELETE /api/transacoes/:id
+ * @description Exclui uma transação permanentemente do banco de dados.
+ * @param {string} req.params.id - O ID numérico da transação na URL.
+ * @returns {Object} 200 - Mensagem de sucesso, ou 404 caso a transação não seja encontrada.
+ */
 router.delete('/:id', async (req, res) => {
   try {
     const { id } = req.params;

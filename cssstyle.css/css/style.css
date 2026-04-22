@@ -1,11 +1,13 @@
 
-
+/* ================= EFEITOS 3D E CARTÕES ================= */
+/* Classe base para dar profundidade aos cartões de resumo financeiro */
 .card-3d {
     perspective: 1000px;
     transform-style: preserve-3d;
     position: relative;
 }
 
+/* Cria um brilho reflexivo diagonal no topo do cartão para reforçar o efeito de vidro/3D */
 .card-3d::after {
     content: '';
     position: absolute;
@@ -15,26 +17,33 @@
     pointer-events: none;
 }
 
+/* ================= ELEMENTOS DOS GRÁFICOS 3D ================= */
+/* Estilização e transição suave das fatias do gráfico de pizza (Pie Chart) */
 .pie-3d-slice {
     transition: opacity 0.2s ease-in-out;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
 }
 
+/* Efeito visual ao passar o mouse nas fatias (hover) */
 .pie-3d-slice:hover {
     opacity: 0.8;
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
 }
 
+/* Estilização e transição das barras verticais do gráfico (Bar Chart) */
 .bar-3d-rect {
     transition: all 0.2s ease-in-out;
     filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 }
 
+/* Efeito visual ao passar o mouse nas barras (hover) */
 .bar-3d-rect:hover {
     filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
     opacity: 0.9;
 }
 
+/* ================= ANIMAÇÕES KEYFRAMES ================= */
+/* Desliza suavemente de cima para baixo surgindo na tela */
 @keyframes slideIn {
     from {
         opacity: 0;
@@ -46,6 +55,7 @@
     }
 }
 
+/* Aparecimento suave gradual (fade in) */
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -55,6 +65,7 @@
     }
 }
 
+/* Desliza suavemente da esquerda para a direita */
 @keyframes slideInLeft {
     from {
         opacity: 0;
@@ -66,6 +77,7 @@
     }
 }
 
+/* Classes utilitárias prontas para aplicar as animações rapidamente via HTML/JS */
 .animate-in {
     animation: slideIn 0.3s ease-out forwards;
 }
@@ -74,6 +86,8 @@
     animation: slideIn 0.3s ease-out forwards;
 }
 
+/* ================= BARRA DE ROLAGEM CUSTOMIZADA ================= */
+/* Altera o visual da scrollbar do navegador para combinar com o tema escuro */
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -94,6 +108,8 @@
     background: rgba(255, 255, 255, 0.3);
 }
 
+/* ================= COMPONENTES E TIPOGRAFIA ================= */
+/* Ícones circulares com a inicial/símbolo das criptomoedas */
 .crypto-icon {
     display: flex;
     align-items: center;
@@ -104,16 +120,19 @@
     user-select: none;
 }
 
+/* Fonte monoespaçada (Space Mono) para valores financeiros (alinha números perfeitamente) */
 .mono {
     font-family: 'Space Mono', monospace;
 }
 
+/* Corta textos muito longos aplicando reticências "..." ao final */
 .truncate {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* Efeito de hover (levantamento sutil) em itens de listas verticais */
 .list-item {
     transition: all 0.2s ease-in-out;
 }
@@ -123,6 +142,8 @@
     background: rgba(255, 255, 255, 0.08);
 }
 
+/* ================= FORMULÁRIOS E INPUTS ================= */
+/* Transição suave para todos os estados de campos interativos */
 input[type="text"],
 input[type="number"],
 input[type="search"],
@@ -132,6 +153,7 @@ select {
     transition: all 0.3s ease-in-out;
 }
 
+/* Ícone customizado de chevron (setinha para baixo) para campos de seleção (dropdowns) */
 select {
     background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%239ca3af' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
     background-position: right 0.5rem center;
@@ -140,6 +162,7 @@ select {
     padding-right: 2.5rem;
 }
 
+/* Efeito visual global ao focar (clicar/digitar) em um campo: borda e brilho laranja */
 input[type="text"]:focus,
 input[type="number"]:focus,
 input[type="search"]:focus,
@@ -151,6 +174,7 @@ select:focus {
     box-shadow: 0 0 12px rgba(251, 146, 60, 0.2) !important;
 }
 
+/* Efeito de "clique/pressionar" (afundamento rápido) em botões */
 button {
     transition: all 0.2s ease-in-out;
 }
@@ -159,19 +183,25 @@ button:active {
     transform: scale(0.98);
 }
 
+/* ================= ELEMENTOS FLUTUANTES (TOOLTIP E MODAL) ================= */
+/* Caixa de informação escura exibida ao passar o mouse nos gráficos 3D */
 #tooltip {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
     animation: slideIn 0.2s ease-out forwards;
 }
 
+/* Aplica a animação de "fade in" nos modais de diálogo (pop-ups) */
 dialog {
     animation: fadeIn 0.2s ease-out forwards;
 }
 
+/* Aplica a animação de "fade in" no fundo escurecido sob o modal aberto */
 dialog::backdrop {
     animation: fadeIn 0.2s ease-out forwards;
 }
 
+/* ================= RESPONSIVIDADE E GLOBAIS ================= */
+/* Ajustes visuais para dispositivos móveis (telas de até 768px) */
 @media (max-width: 768px) {
     .crypto-icon {
         width: 40px !important;
@@ -184,12 +214,14 @@ dialog::backdrop {
     }
 }
 
+/* Estilo global do corpo e definição da fonte principal da aplicação (Outfit) */
 html, body {
     background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3e 50%, #0d0d2b 100%);
     color: #e5e7eb;
     font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
+/* Estilo base para hyperlinks gerais */
 a {
     color: #fb923c;
     transition: color 0.2s ease-in-out;
@@ -199,6 +231,8 @@ a:hover {
     color: #f97316;
 }
 
+/* ================= UTILITÁRIOS VISUAIS E TEMAS ================= */
+/* Sombras coloridas com "brilho" para destacar cartões e áreas especiais */
 .shadow-glow {
     box-shadow: 0 0 20px rgba(251, 146, 60, 0.2);
 }
@@ -211,6 +245,7 @@ a:hover {
     box-shadow: 0 0 40px rgba(251, 146, 60, 0.3);
 }
 
+/* Paletas de gradientes de fundo pré-definidas por tipo/status */
 .gradient-primary {
     background: linear-gradient(135deg, #06b6d4, #8b5cf6, #ec4899);
 }
@@ -227,6 +262,7 @@ a:hover {
     background: linear-gradient(135deg, #f59e0b, #d97706);
 }
 
+/* Acessibilidade (Screen-reader only): Esconde visualmente mas mantém para leitores de tela */
 .sr-only {
     position: absolute;
     width: 1px;
@@ -239,6 +275,8 @@ a:hover {
     border-width: 0;
 }
 
+/* ================= ESTILOS DE IMPRESSÃO ================= */
+/* Remove itens flutuantes (toasts/modals) e fundo escuro ao imprimir a tela ou gerar PDF */
 @media print {
     #toastContainer,
     #tooltip,
